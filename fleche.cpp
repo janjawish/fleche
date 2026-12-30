@@ -351,7 +351,7 @@ DWORD WINAPI hookThread(void*) {
 }
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int) {
-    if (!lstrcmpiW(arguments, L"/off")) {
+    if (wcsstr(arguments, L"/off")) {
         RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, L"Fleche");
         if (HWND running = FindWindowW(CLASS_NAME, nullptr)) PostMessageW(running, WM_QUIT_APP, 0, 0);
         MessageBoxW(nullptr, L"Flèche est arrêté et ne se lancera plus au démarrage.\nWin+Maj+S rouvre l'outil de Windows.", NAME, MB_ICONINFORMATION);
