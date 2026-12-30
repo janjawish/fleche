@@ -1,4 +1,4 @@
-﻿# Essai réel : joue Win+Maj+S, trace flèche, rectangle et ligne, puis vérifie le PNG et le presse-papiers.
+﻿# Essai réel : joue Win+Maj+S, trace flèche, rectangle, ligne et numéros, puis vérifie le PNG et le presse-papiers.
 # Ne touchez ni à la souris ni au clavier pendant 5 secondes. fleche.exe doit tourner.
 param([int]$Screen = 0, [string]$OverlayShot)
 $ErrorActionPreference = 'Stop'
@@ -43,6 +43,8 @@ try {
   [Robot]::Keys(0x52); [Robot]::Drag(($x + 250), ($y + 170), ($x + 650), ($y + 330))
   [Robot]::Keys(0x4C); [Robot]::Drag(($x + 250), ($y + 400), ($x + 650), ($y + 400))
   [Robot]::Drag(($x + 20), ($y + 20), ($x + 200), ($y + 20)); [Robot]::Keys(0x11, 0x5A)  # ligne puis Ctrl+Z
+  [Robot]::Keys(0x4E); foreach ($n in 1..3) { [Robot]::Drag(($x + 700 + 50 * $n), ($y + 60), ($x + 700 + 50 * $n), ($y + 60)) }
+  [Robot]::Keys(0x11, 0x5A)                                        # numeros 1 et 2, le 3 annule
   if ($OverlayShot) {
     $b = New-Object Drawing.Bitmap 1100, 740
     $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(($x - 100), ($y - 100), 0, 0, $b.Size); $b.Save($OverlayShot)
@@ -61,6 +63,9 @@ Assert (IsRed 200 360) 'fleche'
 Assert (IsRed 450 170) 'rectangle'
 Assert (IsRed 450 400) 'ligne'
 Assert (-not (IsRed 100 20)) 'Ctrl+Z'
+Assert ((IsRed 738 60) -and (IsRed 788 60) -and -not (IsRed 838 60)) 'numeros'
+$differ = 0; foreach ($i in -8..8) { foreach ($j in -8..8) { if ($png.GetPixel((750 + $i), (60 + $j)) -ne $png.GetPixel((800 + $i), (60 + $j))) { $differ++ } } }
+Assert ($differ -gt 20) 'le 2 suit le 1'
 Assert (-not (Get-Process SnippingTool, ScreenClippingHost -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -ge $start })) "l'outil de Windows ne s'ouvre pas"
 $png.Dispose()
 $clip = [Windows.Forms.Clipboard]::GetImage()

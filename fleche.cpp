@@ -28,7 +28,7 @@ const UINT WM_CAPTURE = WM_APP, WM_QUIT_APP = WM_APP + 1;
 const Color RED(255, 255, 45, 60), WHITE(255, 255, 255, 255), DARK(255, 32, 33, 36);
 
 // L'ordre est celui des boutons de la barre.
-enum Button { ARROW, BOX, LINE, DONE, CANCEL, BUTTON_COUNT };
+enum Button { ARROW, BOX, LINE, NUMBER, DONE, CANCEL, BUTTON_COUNT };
 struct Shape { int tool; POINT a, b; };
 struct Dib { HDC dc; HBITMAP bmp; BYTE* bits; int w, h, stride; BITMAPINFOHEADER head; };
 
@@ -86,10 +86,25 @@ void drawShape(Graphics& g, int kind, PointF a, PointF b, Color color, float wid
     g.FillPolygon(&brush, tip, 3);
 }
 
+void drawNumber(Graphics& g, int number, PointF center, float radius, Color fill, Color text) {
+    SolidBrush disc(fill), ink(text);
+    g.FillEllipse(&disc, center.X - radius, center.Y - radius, radius * 2, radius * 2);
+    FontFamily family(L"Segoe UI");
+    // À deux chiffres, le texte rétrécit pour rester dans le rond.
+    Font font(&family, radius * (number > 9 ? 1.0f : 1.3f), FontStyleBold, UnitPixel);
+    StringFormat centered(StringFormat::GenericTypographic());
+    centered.SetAlignment(StringAlignmentCenter);
+    centered.SetLineAlignment(StringAlignmentCenter);
+    g.SetTextRenderingHint(TextRenderingHintAntiAlias);
+    g.DrawString(std::to_wstring(number).c_str(), -1, &font, center, &centered, &ink);
+}
+
 void drawShapes(Graphics& g) {
     g.SetSmoothingMode(SmoothingModeAntiAlias);
+    int number = 0;
     for (const Shape& s : shapes)
-        drawShape(g, s.tool, PointF((float)s.a.x, (float)s.a.y), PointF((float)s.b.x, (float)s.b.y), RED, 4 * scale);
+        if (s.tool == NUMBER) drawNumber(g, ++number, PointF((float)s.b.x, (float)s.b.y), 15 * scale, RED, WHITE);
+        else drawShape(g, s.tool, PointF((float)s.a.x, (float)s.a.y), PointF((float)s.b.x, (float)s.b.y), RED, 4 * scale);
 }
 
 void drawBar(Graphics& g) {
@@ -106,6 +121,8 @@ void drawBar(Graphics& g) {
         } else if (i == CANCEL) {
             drawShape(g, LINE, PointF(l, t), PointF(r, b), WHITE, width);
             drawShape(g, LINE, PointF(l, b), PointF(r, t), WHITE, width);
+        } else if (i == NUMBER) {
+            drawNumber(g, 1, PointF((l + r) / 2, (t + b) / 2), (r - l) * 0.6f, WHITE, i == tool ? RED : DARK);
         } else {
             drawShape(g, i, PointF(l, b), PointF(r, t), WHITE, width);
         }
@@ -252,6 +269,7 @@ void onKey(WPARAM key) {
     else if (key == 'F') tool = ARROW;
     else if (key == 'R') tool = BOX;
     else if (key == 'L') tool = LINE;
+    else if (key == 'N') tool = NUMBER;
     if (isOpen) InvalidateRect(wnd, nullptr, FALSE);
 }
 
@@ -297,7 +315,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT message, WPARAM wp, LPARAM lp) {
         ReleaseCapture();
         RECT r = normalized(from, p);
         int w = r.right - r.left, height = r.bottom - r.top;
-        if (editing) { if (max(w, height) > 4) shapes.push_back({ tool, from, p }); }
+        if (editing) { if (tool == NUMBER || max(w, height) > 4) shapes.push_back({ tool, from, p }); }
         else if (min(w, height) > 4) {
             RECT screen = { 0, 0, shot.w, shot.h };
             IntersectRect(&region, &r, &screen);

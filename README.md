@@ -6,9 +6,9 @@
 
 `Win` + `Maj` + `S` → on choisit la zone → on trace → `Entrée`. C'est fini.
 
-[**Télécharger fleche.exe**](https://github.com/janjawish/fleche/releases/latest/download/fleche.exe) · 162 Ko · Windows 10 et 11 · rien à installer
+[**Télécharger fleche.exe**](https://github.com/janjawish/fleche/releases/latest/download/fleche.exe) · 164 Ko · Windows 10 et 11 · rien à installer
 
-<img src="docs/demo.gif" alt="Démonstration : on choisit une zone, on trace une flèche puis un rectangle autour d'un total erroné, et on valide" width="820">
+<img src="docs/demo.gif" alt="Démonstration : on choisit une zone, on trace une flèche un rectangle autour d'un total erroné et deux numéros, puis on valide" width="820">
 
 </div>
 
@@ -27,6 +27,7 @@ Alors j'ai fait ça. Même raccourci, et **la flèche est sélectionnée d'offic
 | ↗ **Flèche** | Prête dès que la zone est choisie |
 | ▭ **Rectangle** | Pour entourer |
 | ╱ **Ligne** | Pour souligner |
+| ① **Numéros** | Pour expliquer des étapes : un clic pose ①, le suivant ②, et ainsi de suite |
 
 À la validation, l'image part à deux endroits en même temps :
 
@@ -36,7 +37,7 @@ Alors j'ai fait ça. Même raccourci, et **la flèche est sélectionnée d'offic
 Pas de pinceau, pas de palette, pas de compte, pas de réseau. C'est voulu.
 
 <div align="center">
-<img src="docs/resultat.png" alt="Image obtenue : une flèche et un rectangle rouges désignent « NaN € » dans un panier" width="700">
+<img src="docs/resultat.png" alt="Image obtenue : une flèche et un rectangle rouges désignent « NaN € » dans un panier, avec les numéros 1 et 2" width="700">
 </div>
 
 ## Installer
@@ -53,7 +54,7 @@ Pas de pinceau, pas de palette, pas de compte, pas de réseau. C'est voulu.
 | Touche | Action |
 |---|---|
 | `Win` + `Maj` + `S` | Capturer |
-| `F` `R` `L` | Flèche, rectangle, ligne |
+| `F` `R` `L` `N` | Flèche, rectangle, ligne, numéros |
 | `Ctrl` + `Z` | Annuler le dernier tracé |
 | `Entrée`, `Ctrl` + `C` ou ✓ | Enregistrer et copier |
 | `Échap` ou ✕ | Abandonner, rien n'est gardé |
@@ -62,7 +63,7 @@ Pas de pinceau, pas de palette, pas de compte, pas de réseau. C'est voulu.
 
 | | |
 |---|---|
-| Programme | 1 fichier, 162 Ko |
+| Programme | 1 fichier, 164 Ko |
 | Mémoire privée au repos | environ 1,5 Mo |
 | Dépendances | aucune, tout vient de Windows |
 | Code | 1 fichier C++ |
@@ -103,4 +104,4 @@ Pour vérifier que tout marche, lancez `fleche.exe`, puis :
 powershell -STA -ExecutionPolicy Bypass -File .\test.ps1
 ```
 
-L'essai prend la souris quelques secondes, fait une vraie capture avec les trois outils, puis contrôle l'image enregistrée et le presse-papiers. Ajoutez `-Screen 1` pour le deuxième écran.
+L'essai prend la souris quelques secondes, fait une vraie capture avec les quatre outils, puis contrôle l'image enregistrée et le presse-papiers. Ajoutez `-Screen 1` pour le deuxième écran.
